@@ -1,0 +1,341 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Manrope", sans-serif;
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-primary-light: #d3f4ed;
+  --color-blue-50: #effcf9;
+  --color-blue-100: #d3f4ed;
+  --color-blue-200: #abe8dc;
+  --color-blue-300: #79d6c6;
+  --color-blue-400: #41bba9;
+  --color-blue-500: #159c8d;
+  --color-blue-600: #0f766e;
+  --color-blue-700: #0d625c;
+  --color-blue-800: #104f4a;
+  --color-blue-900: #123f3c;
+}
+
+:root {
+  color-scheme: light;
+  --color-gray-50: #f5faf9;
+  --color-gray-100: #edf5f3;
+  --color-gray-200: #dce8e5;
+  --color-gray-300: #c8d8d4;
+  --color-gray-400: #849a96;
+  --color-gray-500: #627a76;
+  --color-gray-600: #4a625e;
+  --color-gray-700: #344e4a;
+  --color-gray-800: #223d39;
+  --color-gray-900: #17332f;
+  --surface-color: #ffffff;
+  --chart-grid: #dce8e5;
+  --chart-axis: #627a76;
+  --chart-tooltip-border: #dce8e5;
+  --score-tile-surface: #f7faf9;
+  --score-tile-border: #e8efed;
+  --score-strain: #9e5650;
+  --score-recovery: #477a5e;
+  --score-efficiency: #32766e;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-gray-50: #0b1718;
+  --color-gray-100: #122122;
+  --color-gray-200: #243838;
+  --color-gray-300: #36514f;
+  --color-gray-400: #7d9691;
+  --color-gray-500: #9aafab;
+  --color-gray-600: #b7c8c4;
+  --color-gray-700: #d0ddda;
+  --color-gray-800: #e1ebe8;
+  --color-gray-900: #eff6f4;
+  --color-blue-50: #102927;
+  --color-blue-100: #163a36;
+  --color-blue-200: #20534d;
+  --color-blue-300: #2b756b;
+  --color-blue-400: #38a394;
+  --color-blue-500: #2dd4bf;
+  --color-blue-600: #0f766e;
+  --color-blue-700: #99f6e4;
+  --color-blue-800: #ccfbf1;
+  --color-blue-900: #e6fffa;
+  --color-red-50: #2c1d22;
+  --color-red-100: #3d242b;
+  --color-red-200: #5c333e;
+  --color-red-600: #f08a96;
+  --color-red-700: #f6aab2;
+  --color-red-800: #ffd8de;
+  --color-red-900: #ffedf0;
+  --color-green-50: #16281f;
+  --color-green-100: #1e3829;
+  --color-green-200: #315940;
+  --color-green-600: #4ade80;
+  --color-green-700: #86efac;
+  --color-green-800: #bbf7d0;
+  --color-green-900: #dcfce7;
+  --color-amber-50: #2d261a;
+  --color-amber-100: #41341f;
+  --color-amber-200: #624a28;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+  --surface-color: #142426;
+  --chart-grid: #29403f;
+  --chart-axis: #9aafab;
+  --chart-tooltip-border: #29403f;
+  --score-tile-surface: #182829;
+  --score-tile-border: #2a3d3d;
+  --score-strain: #e5a09a;
+  --score-recovery: #8bc69f;
+  --score-efficiency: #7bd1c4;
+}
+
+:root[data-theme="dark"] .bg-white {
+  background-color: var(--surface-color);
+}
+
+:root[data-theme="dark"] .bg-blue-600 {
+  background-color: #0f766e;
+}
+
+:root[data-theme="dark"] .hover\:bg-blue-700:hover {
+  background-color: #115e59;
+}
+
+:root[data-theme="dark"] .text-blue-500,
+:root[data-theme="dark"] .text-blue-600 {
+  color: #5eead4;
+}
+
+:root[data-theme="dark"] .text-blue-700 {
+  color: #99f6e4;
+}
+
+:root[data-theme="dark"] .text-blue-800 {
+  color: #ccfbf1;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-gray-50);
+    font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  body {
+    @apply min-w-80 bg-gray-50 text-gray-900 antialiased;
+    min-height: 100vh;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Manrope", "DM Sans", sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  * {
+    @apply border-gray-200;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+}
+
+.score-tile {
+  background-color: var(--score-tile-surface);
+  border: 1px solid var(--score-tile-border);
+}
+
+.score-value-strain {
+  color: var(--score-strain);
+}
+
+.score-value-recovery {
+  color: var(--score-recovery);
+}
+
+.score-value-efficiency {
+  color: var(--score-efficiency);
+}
+
+.quadrant-chip {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.quadrant-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgb(15 45 42 / 10%);
+}
+
+.quadrant-chip.bg-red-100 {
+  background-color: #fbf4f2;
+  border-color: #f0dfdc;
+  color: #96534c;
+}
+
+.quadrant-chip.bg-amber-100 {
+  background-color: #faf7ee;
+  border-color: #eee5c8;
+  color: #806b35;
+}
+
+.quadrant-chip.bg-blue-100 {
+  background-color: #f1f7f6;
+  border-color: #dcebe8;
+  color: #3a6e68;
+}
+
+.quadrant-chip.bg-green-100 {
+  background-color: #f1f7f2;
+  border-color: #deebdf;
+  color: #497252;
+}
+
+:root[data-theme="dark"] .quadrant-chip.bg-red-100 {
+  background-color: #352528;
+  border-color: #53343a;
+  color: #f0aaa9;
+}
+
+:root[data-theme="dark"] .quadrant-chip.bg-amber-100 {
+  background-color: #332d21;
+  border-color: #51432b;
+  color: #e7cc88;
+}
+
+:root[data-theme="dark"] .quadrant-chip.bg-blue-100 {
+  background-color: #1d302f;
+  border-color: #304846;
+  color: #a4d5cc;
+}
+
+:root[data-theme="dark"] .quadrant-chip.bg-green-100 {
+  background-color: #203126;
+  border-color: #354d39;
+  color: #aed2ae;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-in {
+    animation: fadeIn 0.24s ease-out both;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.3s ease-out both;
+  }
+
+  .dashboard-card-enter {
+    animation: cardEnter 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--card-delay, 0ms);
+  }
+
+  .quadrant-dot {
+    animation: quadrantPulse 2.8s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-slide-up,
+  .dashboard-card-enter,
+  .quadrant-dot {
+    animation: none !important;
+  }
+
+  .quadrant-chip {
+    transition: none;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes quadrantPulse {
+  0%, 100% { opacity: 0.78; }
+  50% { opacity: 1; }
+}
+
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+
+.recharts-default-tooltip {
+  background: var(--surface-color) !important;
+  border: 1px solid var(--chart-tooltip-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px rgb(15 45 42 / 12%) !important;
+  color: var(--color-gray-900) !important;
+}
+
+.recharts-legend-item-text {
+  color: var(--color-gray-600) !important;
+  font-size: 12px !important;
+}
+
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: var(--chart-grid) !important;
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: var(--chart-axis);
+}
+
+.recharts-xaxis-tick text,
+.recharts-yaxis-tick text {
+  fill: var(--chart-axis) !important;
+  font-size: 11px !important;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-gray-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-gray-300);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gray-400);
+}
+
+:focus-visible {
+  @apply outline-none ring-2 ring-blue-500 ring-offset-2;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
