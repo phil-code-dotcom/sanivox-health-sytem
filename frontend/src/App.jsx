@@ -6,6 +6,7 @@ import { CountryDetail } from './pages/CountryDetail';
 import { Comparison } from './pages/Comparison';
 import { Insights } from './pages/Insights';
 import { Drivers } from './pages/Drivers';
+import { UploadAnalysis } from './pages/UploadAnalysis';
 
 const THEME_STORAGE_KEY = 'health-resilience-theme';
 
@@ -36,6 +37,7 @@ function App() {
           <Route path="/comparison" element={<Comparison />} />
           <Route path="/insights" element={<Insights />} />
           <Route path="/drivers" element={<Drivers />} />
+          <Route path="/upload" element={<UploadAnalysis />} />
         </Route>
       </Routes>
     </BrowserRouter>

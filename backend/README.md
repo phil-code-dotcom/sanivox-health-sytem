@@ -104,8 +104,19 @@ The app serves both the API (at `/api/*`) and static frontend files (at `/`).
 | `GET /api/insights/{key}` | Get specific insight |
 | `GET /api/countries/{iso3}/briefing` | AI/template briefing |
 | `POST /api/chat` | Ask a data-grounded question using the configured server-side AI provider |
+| `GET /api/upload/template` | Download the supported aggregate CSV template |
+| `POST /api/upload/preview` | Validate a CSV and return a small preview |
+| `POST /api/upload/analyze` | Return descriptive trends for an uploaded CSV |
 
 The chat request accepts a `question` (up to 1,200 characters) and up to eight recent `{role, content}` messages. The AI provider key is used only by the backend; the endpoint returns a generic error if the provider is unavailable.
+
+### User-uploaded CSV analysis
+
+Download `GET /api/upload/template` for the required headers and example rows. Each row represents one health system in one quarter. The accepted columns are `system_id`, `system_name`, `country`, `period` (`YYYY-Q1` through `YYYY-Q4`), `icu_occupancy_pct`, `ed_4hr_pct`, and `elective_wait_weeks`. Each system needs at least two different periods.
+
+Uploads are limited to 5 MB, 10,000 rows, and 500 systems. ICU occupancy and ED 4-hour performance must be between 0 and 100; elective waits must be between 0 and 1,000 weeks. The preview and analysis endpoints accept raw CSV with `Content-Type: text/csv`. Files are processed in memory and are not persisted or sent to the AI provider. Only aggregate health-system data is supported; do not upload patient identifiers or personal data.
+
+Analysis results report the mean and first-to-last change for the three required metrics. These are descriptive trends, not causal findings or the platform's built-in country scores. The frontend can export the summaries as CSV.
 
 ## Data
 

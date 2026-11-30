@@ -41,6 +41,15 @@ async function fetchEnvelope(endpoint, options = {}) {
   return envelope.data;
 }
 
+async function fetchUploadTemplate() {
+  const response = await fetch(`${API_BASE}/upload/template`);
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(getErrorMessage(error, response.status));
+  }
+  return response.blob();
+}
+
 export const api = {
   // Health check
   health: () => fetchEnvelope('/health'),
@@ -94,6 +103,19 @@ export const api = {
   chat: (question, history = []) => fetchEnvelope('/chat', {
     method: 'POST',
     body: JSON.stringify({ question, history }),
+  }),
+
+  // Temporary CSV analysis
+  getUploadTemplate: fetchUploadTemplate,
+  previewUpload: file => fetchEnvelope('/upload/preview', {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/csv' },
+    body: file,
+  }),
+  analyzeUpload: file => fetchEnvelope('/upload/analyze', {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/csv' },
+    body: file,
   }),
 
   // Version

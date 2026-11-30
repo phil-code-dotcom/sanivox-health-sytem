@@ -13,7 +13,7 @@ from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -36,6 +36,13 @@ from .schemas import (
     CountryListItem, ScorecardCountry, TimeseriesSeries, RegionData,
     CountryComparisonResponse, CountryComparisonItem,
     VersionResponse, ChatRequest, ChatResponse,
+)
+from .upload_analysis import (
+    CSV_TEMPLATE,
+    MAX_UPLOAD_BYTES,
+    UploadValidationError,
+    analyze_upload as analyze_uploaded_csv,
+    preview_upload as preview_uploaded_csv,
 )
 
 logger = logging.getLogger(__name__)
@@ -144,6 +151,23 @@ app.add_middleware(
 def envelope(data: dict) -> Envelope:
     """Wrap response in standard envelope."""
     return Envelope(data=data, meta=Meta())
+
+
+async def read_csv_upload(request: Request) -> bytes:
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].lower()
+    if content_type != "text/csv":
+        raise HTTPException(status_code=415, detail="Upload a CSV file with Content-Type text/csv.")
+
+    content_length = request.headers.get("content-length")
+    if content_length and content_length.isdigit() and int(content_length) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="The file exceeds the 5 MB upload limit.")
+
+    content = bytearray()
+    async for chunk in request.stream():
+        content.extend(chunk)
+        if len(content) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="The file exceeds the 5 MB upload limit.")
+    return bytes(content)
 
 
 # --- Helper functions ---
@@ -485,6 +509,36 @@ async def health_check():
         }
     )
     return envelope(data.model_dump())
+
+
+@app.get("/api/upload/template")
+async def upload_template():
+    """Download the supported aggregate CSV template."""
+    return Response(
+        content=CSV_TEMPLATE,
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=sanivox-upload-template.csv"},
+    )
+
+
+@app.post("/api/upload/preview", response_model=Envelope)
+async def preview_upload(request: Request):
+    """Validate an aggregate CSV and return a small preview without storing it."""
+    raw = await read_csv_upload(request)
+    try:
+        return envelope(preview_uploaded_csv(raw))
+    except UploadValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/upload/analyze", response_model=Envelope)
+async def analyze_upload(request: Request):
+    """Compute descriptive trends from an aggregate CSV without persisting it."""
+    raw = await read_csv_upload(request)
+    try:
+        return envelope(analyze_uploaded_csv(raw))
+    except UploadValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/api/meta", response_model=Envelope)

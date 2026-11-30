@@ -7,6 +7,7 @@ const navItems = [
   { path: '/comparison', label: 'Compare', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
   { path: '/insights', label: 'Insights', icon: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.734-.988-2.386l-.548-.547z' },
   { path: '/drivers', label: 'Drivers', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
+  { path: '/upload', label: 'Upload', icon: 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0-12l-4 4m4-4l4 4' },
 ];
 
 export function Layout({ theme, onToggleTheme }) {
@@ -33,10 +34,10 @@ export function Layout({ theme, onToggleTheme }) {
               </span>
             </NavLink>
 
-            <NavLinks className="hidden items-center gap-1 rounded-2xl bg-gray-100/80 p-1 lg:flex" />
+            <NavLinks className="hidden min-w-0 max-w-full flex-1 items-center justify-center gap-1 overflow-x-auto rounded-2xl bg-gray-100/80 p-1 xl:flex" />
 
             <div className="flex shrink-0 items-center gap-2">
-              <span className="hidden items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-600 xl:inline-flex">
+              <span className="hidden items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-600 2xl:inline-flex">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 Synthetic dataset
               </span>
@@ -44,7 +45,7 @@ export function Layout({ theme, onToggleTheme }) {
             </div>
           </div>
 
-          <div className="border-t border-gray-100 py-2 lg:hidden">
+          <div className="border-t border-gray-100 py-2 xl:hidden">
             <NavLinks className="flex items-center gap-1 overflow-x-auto" />
           </div>
         </div>
