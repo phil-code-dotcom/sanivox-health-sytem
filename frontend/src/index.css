@@ -38,6 +38,11 @@
   --score-strain: #9e5650;
   --score-recovery: #477a5e;
   --score-efficiency: #32766e;
+  --chat-widget-header-background: #0d625c;
+  --chat-widget-header-foreground: #ffffff;
+  --chat-widget-header-muted: rgb(255 255 255 / 75%);
+  --chat-widget-launcher-background: #0d625c;
+  --chat-widget-launcher-hover: #104f4a;
 }
 
 :root[data-theme="dark"] {
@@ -92,6 +97,28 @@
   --score-strain: #e5a09a;
   --score-recovery: #8bc69f;
   --score-efficiency: #7bd1c4;
+  --chat-widget-header-background: #123d3a;
+  --chat-widget-header-foreground: #eff6f4;
+  --chat-widget-header-muted: #b7c8c4;
+  --chat-widget-launcher-background: #14534d;
+  --chat-widget-launcher-hover: #1b645c;
+}
+
+:root .chat-widget-header {
+  background-color: var(--chat-widget-header-background);
+  color: var(--chat-widget-header-foreground);
+}
+
+.chat-widget-subtitle {
+  color: var(--chat-widget-header-muted);
+}
+
+.chat-widget-launcher {
+  background-color: var(--chat-widget-launcher-background);
+}
+
+.chat-widget-launcher:hover {
+  background-color: var(--chat-widget-launcher-hover);
 }
 
 :root[data-theme="dark"] .bg-white {

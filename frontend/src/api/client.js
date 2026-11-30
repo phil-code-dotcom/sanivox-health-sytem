@@ -100,9 +100,9 @@ export const api = {
   getBriefing: (iso3, refresh = false) => fetchEnvelope(`/countries/${iso3}/briefing${refresh ? '?refresh=true' : ''}`),
 
   // AI data chat
-  chat: (question, history = []) => fetchEnvelope('/chat', {
+  chat: (question, history = [], viewContext = null) => fetchEnvelope('/chat', {
     method: 'POST',
-    body: JSON.stringify({ question, history }),
+    body: JSON.stringify({ question, history, view_context: viewContext }),
   }),
 
   // Temporary CSV analysis

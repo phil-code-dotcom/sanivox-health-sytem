@@ -100,9 +100,12 @@ export function Dashboard() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Health System Resilience Dashboard</h1>
+          <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">
+            For healthcare administrators, analysts, planners, and policymakers
+          </p>
+          <h1 className="mt-1 text-3xl font-bold text-gray-900">Explore health-system resilience and performance</h1>
           <p className="text-gray-500 mt-1">
-            Compare capacity strain, recovery, and efficiency across 32 countries (synthetic data)
+            Compare synthetic indicators across 32 countries, investigate potential pressure points, and guide further analysis and planning.
           </p>
         </div>
         <div className="flex items-center gap-2">

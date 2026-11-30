@@ -1,12 +1,14 @@
 """
 Tests for API endpoints.
 """
+import json
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
 from app.data import create_store
 from app.aggregate import compute_all_aggregations
 from app.scoring import compute_all_scores
+from app.schemas import ChatMessage
 import app.main as main_module
 
 
@@ -77,6 +79,22 @@ class TestMetaEndpoint:
         assert "recovery" in d["method_text"]
         assert "efficiency" in d["method_text"]
         assert "proxies" in d["method_text"]
+
+    def test_meta_reports_provider_as_disabled_when_openai_base_url_is_missing(
+        self, api_client, monkeypatch
+    ):
+        monkeypatch.setattr(main_module.settings, "llm_provider", "openai_compatible")
+        monkeypatch.setattr(main_module.settings, "llm_api_key", "test-key")
+        monkeypatch.setattr(main_module.settings, "llm_model", "test-model")
+        monkeypatch.setattr(main_module.settings, "llm_base_url", "")
+
+        response = api_client.get("/api/meta")
+
+        assert response.status_code == 200
+        assert response.json()["data"]["ai_enabled"] is False
+        monkeypatch.setattr(main_module.settings, "llm_base_url", "https://example.invalid/v1")
+        enabled_response = api_client.get("/api/meta")
+        assert enabled_response.json()["data"]["ai_enabled"] is True
 
 
 class TestCountriesEndpoint:
@@ -615,6 +633,43 @@ class TestChatEndpoint:
         assert response.status_code == 200
         assert "Sanivox dashboard" in response.json()["data"]["answer"]
 
+    def test_chat_redirects_unrelated_question_even_with_active_view(self, api_client, monkeypatch):
+        async def unexpected_provider_call(system, user):
+            pytest.fail("An unrelated question must not be sent to the provider")
+
+        monkeypatch.setattr(main_module.llm, "generate_briefing", unexpected_provider_call)
+        response = api_client.post(
+            "/api/chat",
+            json={
+                "question": "Write a poem about football",
+                "view_context": {"view": "country", "countries": ["GBR"]},
+            },
+        )
+
+        assert response.status_code == 200
+        assert "Sanivox dashboard" in response.json()["data"]["answer"]
+
+    def test_chat_accepts_administrator_investigation_questions(self, api_client, monkeypatch):
+        captured = {}
+
+        async def fake_generate_briefing(system, user):
+            captured["user"] = user
+            return "The supplied data can guide further questions.", "llm", "mock-model"
+
+        monkeypatch.setattr(main_module.settings, "llm_provider", "openai_compatible")
+        monkeypatch.setattr(main_module.settings, "llm_api_key", "test-key")
+        monkeypatch.setattr(main_module.settings, "llm_model", "mock-model")
+        monkeypatch.setattr(main_module.settings, "llm_base_url", "https://example.invalid/v1")
+        monkeypatch.setattr(main_module.llm, "generate_briefing", fake_generate_briefing)
+
+        response = api_client.post(
+            "/api/chat",
+            json={"question": "What should an administrator investigate further?"},
+        )
+
+        assert response.status_code == 200
+        assert "AUTHORITATIVE DATASET CONTEXT" in captured["user"]
+
     def test_chat_allows_a_contextual_follow_up(self, api_client, monkeypatch):
         captured = {}
 
@@ -692,17 +747,222 @@ class TestChatEndpoint:
         assert "We were discussing the UK." in captured["user"]
         assert len(captured["user"].encode()) < 8_000
 
+    def test_chat_includes_selected_country_facts_for_contextual_questions(self, api_client, monkeypatch):
+        captured = {}
+
+        async def fake_generate_briefing(system, user):
+            captured["user"] = user
+            return "The selected country's data is synthetic.", "llm", "mock-model"
+
+        main_module._chat_requests_by_client.clear()
+        monkeypatch.setattr(main_module.settings, "llm_provider", "openai_compatible")
+        monkeypatch.setattr(main_module.settings, "llm_api_key", "test-key")
+        monkeypatch.setattr(main_module.settings, "llm_model", "mock-model")
+        monkeypatch.setattr(main_module.settings, "llm_base_url", "https://example.invalid/v1")
+        monkeypatch.setattr(main_module.llm, "generate_briefing", fake_generate_briefing)
+
+        response = api_client.post(
+            "/api/chat",
+            json={
+                "question": "What about this?",
+                "view_context": {"view": "country", "countries": ["gbr"]},
+            },
+        )
+
+        assert response.status_code == 200
+        context_text = captured["user"].split(
+            "AUTHORITATIVE DATASET CONTEXT (JSON):\n", 1
+        )[1].split("\n\nRECENT CONVERSATION:", 1)[0]
+        context = json.loads(context_text)
+        assert context["active_view"]["view"] == "country"
+        selected = context["active_view"]["selected_countries"][0]
+        assert selected["iso3"] == "GBR"
+        assert selected["country_name"] == "United Kingdom"
+        assert any(row["metric"] == "icu_occupancy_pct" for row in selected["phase_table"])
+
+    def test_chat_uses_active_comparison_for_these_and_all_countries_for_rankings(self, api_client):
+        view_context = main_module.ChatViewContext(
+            view="comparison",
+            countries=["USA", "GBR"],
+        )
+
+        selected_context = json.loads(
+            main_module._build_chat_context("Compare these countries by recovery", view_context=view_context)
+        )
+        assert "country_scores" not in selected_context
+        assert [
+            country["iso3"]
+            for country in selected_context["active_view"]["selected_countries"]
+        ] == ["USA", "GBR"]
+        recovery_gap = next(
+            item for item in selected_context["country_comparisons"]
+            if item["measure"] == "Recovery score"
+        )
+        selected_recovery = [
+            country["recovery_score"]
+            for country in selected_context["active_view"]["selected_countries"]
+        ]
+        assert recovery_gap["values"] == selected_recovery
+        assert recovery_gap["absolute_difference"] == round(
+            abs(selected_recovery[0] - selected_recovery[1]),
+            1,
+        )
+
+        metric_context = json.loads(
+            main_module._build_chat_context(
+                "What workforce metrics are reported for these countries?",
+                view_context=view_context,
+            )
+        )
+        metric_country_codes = {
+            row["iso3"]
+            for result in metric_context["indicator_results"]
+            for row in result["values"]
+        }
+        assert metric_country_codes == {"USA", "GBR"}
+
+        ranking_context = json.loads(
+            main_module._build_chat_context(
+                "Which country has the strongest recovery?",
+                history=[ChatMessage(role="user", content="Compare these countries by recovery")],
+                view_context=view_context,
+            )
+        )
+        assert len(ranking_context["country_scores"]) == 32
+        assert [
+            country["iso3"]
+            for country in ranking_context["active_view"]["selected_countries"]
+        ] == ["USA", "GBR"]
+
+    @pytest.mark.parametrize(
+        ("view_context", "expected_status"),
+        [
+            ({"view": "country", "countries": ["USA", "GBR"]}, 422),
+            ({"view": "country", "countries": ["ZZZ"]}, 404),
+            ({"view": "comparison", "countries": ["US"]}, 422),
+            ({"view": "comparison", "countries": ["USA", "USA"]}, 422),
+            ({"view": "comparison", "countries": ["USA", "GBR", "FRA", "DEU", "ITA", "ESP"]}, 422),
+        ],
+    )
+    def test_chat_rejects_invalid_view_context(self, api_client, view_context, expected_status):
+        response = api_client.post(
+            "/api/chat",
+            json={"question": "Compare countries", "view_context": view_context},
+        )
+
+        assert response.status_code == expected_status
+
     def test_chat_context_omits_unrequested_metrics_and_insight_tables(self, api_client):
         context = main_module._build_chat_context("Which country has the strongest recovery?")
+        data = json.loads(context)
+        recovery_index = data["country_score_columns"].index("recovery 0-100")
+        recovery_scores = [
+            row[recovery_index]
+            for row in data["country_scores"]
+            if row[recovery_index] is not None
+        ]
+
         assert len(context.encode()) < 12_000
+        assert data["country_score_ordering"] == "strongest to weakest"
+        assert recovery_scores == sorted(recovery_scores, reverse=True)
         assert '"table"' not in context
         assert '"country_metrics"' not in context
         assert '"driver_correlations"' not in context
 
     def test_chat_context_includes_metric_data_when_relevant(self, api_client):
         context = main_module._build_chat_context("Compare elective wait by country")
-        assert '"country_metrics"' in context
+        data = json.loads(context)
+        assert data["indicator_results"][0]["metric"] == "elective_wait_weeks"
+        assert len(data["indicator_results"][0]["values"]) == 32
         assert len(context.encode()) < 8_000
+
+    def test_chat_context_ranks_indicators_using_their_performance_direction(self, api_client):
+        context = json.loads(
+            main_module._build_chat_context(
+                "Which countries have the weakest ED 4-hour performance?"
+            )
+        )
+        result = context["indicator_results"][0]
+
+        assert result["metric"] == "ed_4hr_pct"
+        assert result["period"] == "Post-Pandemic phase mean"
+        assert result["ordering"] == "weakest to strongest"
+        values = [row["value"] for row in result["values"]]
+        assert values == sorted(values)
+        assert result["interpretation"] == "Lower values indicate worse performance."
+
+    def test_chat_context_ranks_higher_is_worse_indicators_descending(self, api_client):
+        context = json.loads(
+            main_module._build_chat_context(
+                "Which countries have the weakest ICU occupancy performance?"
+            )
+        )
+        result = next(
+            row for row in context["indicator_results"]
+            if row["metric"] == "icu_occupancy_pct"
+        )
+
+        assert result["ordering"] == "weakest to strongest"
+        values = [row["value"] for row in result["values"]]
+        assert values == sorted(values, reverse=True)
+
+    def test_chat_context_uses_requested_performance_phase(self, api_client):
+        context = json.loads(
+            main_module._build_chat_context(
+                "Which countries have the weakest ICU occupancy in the Acute Pandemic phase?"
+            )
+        )
+        result = context["indicator_results"][0]
+
+        assert result["period"] == "Acute Pandemic phase mean"
+
+    def test_chat_asks_for_indicator_instead_of_substituting_a_dashboard_score(self, api_client):
+        context = json.loads(
+            main_module._build_chat_context(
+                "Which countries have the weakest performance on the selected indicator?"
+            )
+        )
+
+        assert "country_scores" not in context
+        assert "indicator_results" not in context
+        assert len(context["metric_definitions"]) == len(main_module._CHAT_METRIC_DETAILS)
+
+    def test_chat_context_explains_selected_indicator_in_plain_language(self, api_client):
+        context = json.loads(
+            main_module._build_chat_context("Explain ICU occupancy in simple language.")
+        )
+        definition = context["metric_definitions"][0]
+
+        assert definition["key"] == "icu_occupancy_pct"
+        assert "intensive-care capacity" in definition["meaning"]
+        assert definition["unit"] == "%"
+
+    def test_chat_context_uses_requested_year_for_workforce_rankings(self, api_client):
+        context = json.loads(
+            main_module._build_chat_context(
+                "Which countries had the highest vacancy rate in 2024?"
+            )
+        )
+        result = next(
+            row for row in context["indicator_results"]
+            if row["metric"] == "vacancy_rate_pct"
+        )
+
+        assert result["period"] == "2024 survey year"
+        assert result["ordering"] == "highest raw value first"
+        values = [row["value"] for row in result["values"]]
+        assert values == sorted(values, reverse=True)
+
+    def test_chat_context_computes_exploratory_score_associations(self, api_client):
+        context = json.loads(
+            main_module._build_chat_context(
+                "Which indicators appear associated with weaker performance?"
+            )
+        )
+
+        assert context["score_associations"]["values"]
+        assert all(row["n"] >= 3 for row in context["score_associations"]["values"])
+        assert "not causal" in context["score_associations"]["caveat"]
 
     def test_chat_context_is_targeted_for_workforce_correlations(self, api_client):
         context = main_module._build_chat_context("What are the main workforce correlations?")
@@ -741,6 +1001,21 @@ class TestChatEndpoint:
 
         assert response.status_code == 502
         assert "sensitive details" not in response.json()["detail"]
+
+    def test_chat_rejects_provider_answer_that_exceeds_response_schema(self, api_client, monkeypatch):
+        async def oversized_generate_briefing(system, user):
+            return "a" * 4001, "llm", "mock-model"
+
+        monkeypatch.setattr(main_module.settings, "llm_provider", "openai_compatible")
+        monkeypatch.setattr(main_module.settings, "llm_api_key", "test-key")
+        monkeypatch.setattr(main_module.settings, "llm_model", "mock-model")
+        monkeypatch.setattr(main_module.settings, "llm_base_url", "https://example.invalid/v1")
+        monkeypatch.setattr(main_module.llm, "generate_briefing", oversized_generate_briefing)
+
+        response = api_client.post("/api/chat", json={"question": "What does strain mean?"})
+
+        assert response.status_code == 502
+        assert "invalid answer" in response.json()["detail"]
 
     def test_chat_reports_provider_rate_limit(self, api_client, monkeypatch):
         async def rate_limited_generate_briefing(system, user):

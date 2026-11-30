@@ -1,10 +1,10 @@
 # SANIVOX — Frontend
 
-### Health System Resilience, Recovery & Performance Intelligence
+### AI-assisted workplace decision support for health-system teams
 
-The SANIVOX frontend is a modern, interactive web application designed to make health-system resilience and performance analytics accessible through intuitive data visualisation, comparative analysis and intelligent exploration.
+SANIVOX helps healthcare administrators, health-system analysts, planners and policymakers explore resilience, recovery and performance indicators. The built-in 32-country dataset is synthetic and is not evidence about real health systems.
 
-Built with **React 19 and Vite**, the application provides a responsive interface for exploring country-level health-system indicators, understanding performance patterns and interacting with analytical insights.
+Built with **React 19 and Vite**, the interface supports country-level exploration, comparisons, precomputed findings, cross-country correlations and a context-aware assistant for the built-in dataset. A separate CSV tool describes aggregate quarterly data and exports a summary; uploaded files are not shared with the assistant.
 
 **Live Application:** https://sanivox-health-sytem.vercel.app/
 
@@ -14,20 +14,19 @@ Built with **React 19 and Vite**, the application provides a responsive interfac
 
 ## 1. Overview
 
-The SANIVOX frontend serves as the presentation and interaction layer of the SANIVOX platform.
-
-It connects users to analytical capabilities through an accessible and responsive interface, transforming complex health-system information into interactive visual experiences.
+The frontend presents exploratory tools for supported health-system indicators and synthetic country data. It helps users review measures, compare patterns and identify questions for further analysis; it does not provide operational instructions or clinical advice.
 
 The frontend communicates with the Python FastAPI backend through REST API endpoints.
 
 ### Core Application Modules
 
-- **Dashboard:** Overview of health-system resilience and performance indicators.
-- **Country Analysis:** Explore individual country profiles and performance metrics.
-- **Comparative Analysis:** Compare indicators and performance across countries.
-- **Insights:** Explore analytical findings, patterns and trends.
-- **Performance Drivers:** Investigate factors associated with health-system performance.
-- **AI Assistant:** Interact with the platform's analytical information through an AI-assisted interface.
+- **Dashboard:** Filter and review synthetic country scores in cards, a table or a strain/recovery quadrant view.
+- **Country Analysis:** Examine available scores, phase measures, workforce indicators and time series for a selected country.
+- **Compare Countries:** Compare available scores, measures and trends across up to five countries.
+- **Insights:** Review precomputed findings with supporting charts, tables and methodology.
+- **Drivers & Correlations:** Explore associations among selected synthetic measures; correlations do not establish causes.
+- **CSV Analysis:** Validate aggregate quarterly CSV data, review descriptive averages and first-to-last changes, and export a summary.
+- **AI Assistant:** Ask about the interface, methods and built-in synthetic dataset. It does not analyze uploaded CSVs, diagnose, advise individuals, recommend operational actions or provide validated forecasts.
 
 The current platform demonstrates these capabilities using synthetic data covering 32 countries. Its outputs should not be interpreted as verified national health statistics.
 

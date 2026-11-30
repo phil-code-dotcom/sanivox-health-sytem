@@ -27,7 +27,7 @@ export function Drivers() {
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold text-gray-900">Drivers & Correlations</h1>
-        <p className="text-gray-500 mt-1">Cross-country correlations between health system drivers and outcomes</p>
+        <p className="text-gray-500 mt-1">Explore cross-country correlations among synthetic inputs and outcomes. Associations do not establish causes.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

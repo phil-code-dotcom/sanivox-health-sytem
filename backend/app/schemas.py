@@ -2,6 +2,7 @@
 Pydantic response schemas for the API.
 Implements the envelope and response shapes from Section 8.3.
 """
+import re
 from typing import Any, Dict, List, Literal, Optional, Union
 from pydantic import BaseModel, Field, field_validator
 from datetime import datetime, UTC
@@ -283,9 +284,25 @@ class ChatMessage(BaseModel):
         return value
 
 
+class ChatViewContext(BaseModel):
+    view: Literal["country", "comparison"]
+    countries: List[str] = Field(min_length=1, max_length=5)
+
+    @field_validator("countries")
+    @classmethod
+    def country_codes_must_be_unique_iso3(cls, values: List[str]) -> List[str]:
+        normalized = [value.strip().upper() for value in values]
+        if any(not re.fullmatch(r"[A-Z]{3}", value) for value in normalized):
+            raise ValueError("Country codes must be three-letter ISO codes.")
+        if len(set(normalized)) != len(normalized):
+            raise ValueError("Country codes must be unique.")
+        return normalized
+
+
 class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1200)
     history: List[ChatMessage] = Field(default_factory=list, max_length=8)
+    view_context: Optional[ChatViewContext] = None
 
     @field_validator("question")
     @classmethod

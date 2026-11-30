@@ -43,6 +43,30 @@ def get_config() -> LLMConfig:
     )
 
 
+def is_configured() -> bool:
+    """Return whether the selected provider has the settings required to call it."""
+    cfg = get_config()
+    return (
+        cfg.provider != "none"
+        and bool(cfg.key)
+        and bool(cfg.model)
+        and (cfg.provider != "openai_compatible" or bool(cfg.base_url))
+    )
+
+
+def _response_json(resp: httpx.Response, provider: str) -> dict:
+    try:
+        data = resp.json()
+    except (ValueError, TypeError) as error:
+        logger.warning("%s returned invalid JSON", provider)
+        raise LLMError("The provider returned an invalid response.") from error
+
+    if not isinstance(data, dict):
+        logger.warning("%s returned a non-object response", provider)
+        raise LLMError("The provider returned an invalid response.")
+    return data
+
+
 async def generate_anthropic(system: str, user: str, cfg: LLMConfig) -> str:
     """Call Anthropic Messages API."""
     url = "https://api.anthropic.com/v1/messages"
@@ -67,8 +91,20 @@ async def generate_anthropic(system: str, user: str, cfg: LLMConfig) -> str:
                 status_code=resp.status_code,
                 retry_after=resp.headers.get("retry-after"),
             )
-        data = resp.json()
-        return "".join(b.get("text", "") for b in data.get("content", [])).strip()
+        data = _response_json(resp, "Anthropic")
+        content = data.get("content")
+        if not isinstance(content, list):
+            raise LLMError("The provider returned an invalid response.")
+        text = "".join(
+            block["text"]
+            for block in content
+            if isinstance(block, dict)
+            and block.get("type") == "text"
+            and isinstance(block.get("text"), str)
+        ).strip()
+        if not text:
+            raise LLMError("The provider returned an empty response.")
+        return text
 
 
 async def generate_openai_compatible(system: str, user: str, cfg: LLMConfig) -> str:
@@ -104,19 +140,30 @@ async def generate_openai_compatible(system: str, user: str, cfg: LLMConfig) -> 
                 retry_after=resp.headers.get("retry-after"),
             )
 
-        data = resp.json()
-        return data["choices"][0]["message"]["content"].strip()
+        data = _response_json(resp, "OpenAI-compatible provider")
+        choices = data.get("choices")
+        if not isinstance(choices, list) or not choices:
+            raise LLMError("The provider returned an invalid response.")
+        message = choices[0].get("message") if isinstance(choices[0], dict) else None
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str) or not content.strip():
+            raise LLMError("The provider returned an empty or invalid response.")
+        return content.strip()
 
 
 async def generate_briefing(system: str, user: str) -> tuple[str, str, Optional[str]]:
     """
-    Generate briefing using configured LLM provider.
-    Returns (text, source, model) where source is "llm" or "template".
-    On any failure, falls back to template (handled by caller).
+    Generate text using the configured provider and return (text, source, model).
+    Raises LLMError on configuration, provider, or response-validation failures.
     """
     cfg = get_config()
 
-    if cfg.provider == "none" or not cfg.key or not cfg.model:
+    if (
+        cfg.provider == "none"
+        or not cfg.key
+        or not cfg.model
+        or (cfg.provider == "openai_compatible" and not cfg.base_url)
+    ):
         raise LLMError("Provider disabled or not configured")
 
     try:

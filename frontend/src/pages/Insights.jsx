@@ -25,7 +25,7 @@ export function Insights() {
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold text-gray-900">Insights</h1>
-        <p className="text-gray-500 mt-1">Key findings from cross-country analysis of health system resilience</p>
+        <p className="text-gray-500 mt-1">Review precomputed patterns from the synthetic dataset, with charts, data tables, and methodology.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -54,11 +54,10 @@ export function Insights() {
           <Card className="mt-4">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">About Insights</h3>
             <p className="text-sm text-gray-600">
-              Each insight is a pre-computed analytical finding derived from the 32-country synthetic dataset.
-              They highlight patterns in strain, recovery, efficiency, workforce, and cross-metric relationships.
+              These precomputed findings summarize patterns in strain, recovery, efficiency, workforce, and relationships across the 32-country synthetic dataset.
             </p>
             <p className="text-sm text-gray-500 mt-2">
-              Click any insight to view its detailed chart, data table, and methodology.
+              Use them to guide further analysis. They are illustrative findings, not verified evidence about real health systems.
             </p>
           </Card>
         </aside>

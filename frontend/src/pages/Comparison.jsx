@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useComparison, useCountries } from '../hooks/useApi';
 import { ScoreCard } from '../components/ScoreCard';
 import { TimeSeriesChart, CorrelationHeatmap } from '../components/Charts';
@@ -13,7 +14,11 @@ const ALL_METRICS = [
 ];
 
 export function Comparison() {
-  const [selectedCountries, setSelectedCountries] = useState([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedCountries = useMemo(() => {
+    const raw = searchParams.get('countries') || '';
+    return [...new Set(raw.split(',').map(iso3 => iso3.trim().toUpperCase()).filter(Boolean))];
+  }, [searchParams]);
   const [activeTab, setActiveTab] = useState('overview');
   const [tsMetric, setTsMetric] = useState('icu_occupancy_pct');
   const [tsFreq, setTsFreq] = useState('quarter');
@@ -27,19 +32,20 @@ export function Comparison() {
   }, [allCountries]);
 
   const handleToggleCountry = (iso3) => {
-    setSelectedCountries(prev =>
-      prev.includes(iso3)
-        ? prev.filter(c => c !== iso3)
-        : [...prev.slice(-4), iso3]
-    );
+    const nextCountries = selectedCountries.includes(iso3)
+      ? selectedCountries.filter(country => country !== iso3)
+      : [...selectedCountries.slice(-4), iso3];
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextCountries.length) {
+      nextParams.set('countries', nextCountries.join(','));
+    } else {
+      nextParams.delete('countries');
+    }
+    setSearchParams(nextParams);
   };
 
   if (countriesLoading) {
     return <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent" /></div>;
-  }
-
-  if (compError) {
-    return <div className="text-center py-12 text-red-600">Error: {compError}</div>;
   }
 
   return (
@@ -47,7 +53,7 @@ export function Comparison() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Country Comparison</h1>
-          <p className="text-gray-500 mt-1">Compare up to 5 countries side by side across all metrics</p>
+          <p className="text-gray-500 mt-1">Compare available scores, indicators, and trends across up to 5 countries.</p>
         </div>
         <div className="flex items-center gap-4 text-sm text-gray-500">
           <span>{selectedCountries.length}/5 countries selected</span>
@@ -74,12 +80,24 @@ export function Comparison() {
             ))}
           </div>
           {selectedCountries.length > 0 && (
-            <p className="mt-2 text-sm text-gray-500">
-              Selected: {selectedCountries.map(iso => {
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-gray-500">
+              <span>Selected:</span>
+              {selectedCountries.map(iso => {
                 const c = allCountries?.countries?.find(x => x.iso3 === iso);
-                return c ? c.name : iso;
-              }).join(', ')}
-            </p>
+                const label = c ? `${c.name} (${iso})` : iso;
+                return (
+                  <button
+                    key={iso}
+                    type="button"
+                    onClick={() => handleToggleCountry(iso)}
+                    aria-label={`Remove ${label} from comparison`}
+                    className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                  >
+                    {label} <span aria-hidden="true">×</span>
+                  </button>
+                );
+              })}
+            </div>
           )}
         </div>
 
@@ -102,6 +120,23 @@ export function Comparison() {
           </div>
         )}
       </Card>
+
+      {compError && (
+        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between" role="alert">
+          <span>Error loading comparison: {compError}</span>
+          <button
+            type="button"
+            onClick={() => {
+              const nextParams = new URLSearchParams(searchParams);
+              nextParams.delete('countries');
+              setSearchParams(nextParams);
+            }}
+            className="shrink-0 font-semibold underline underline-offset-2"
+          >
+            Clear selected countries
+          </button>
+        </div>
+      )}
 
       {selectedCountries.length < 2 ? (
         <Card>

@@ -1,7 +1,7 @@
 # SANIVOX
-### Health System Resilience, Recovery & Performance Intelligence
+### AI-assisted workplace decision support for health-system teams
 
-**Making healthcare systems more resilient through data, analytics and intelligent decision support.**
+**Turning complex health-system data into clearer operational insights and better-informed decisions.**
 
 <p align="center">
   <a href="https://sanivox-health-sytem.vercel.app/">
@@ -17,188 +17,97 @@
 
 ## Overview
 
-Healthcare systems are constantly exposed to pressures that threaten their ability to deliver reliable, accessible and sustainable care. From resource constraints and operational inefficiencies to disruptions in essential services, the ability of a health system to withstand pressure, adapt and recover is fundamental to its long-term performance.
+SANIVOX is an AI-assisted workplace decision-support platform for healthcare administrators, health-system analysts, planners and policymakers. It brings together tools to explore health-system resilience, recovery and performance, compare indicators, investigate potential pressure points and frame questions for further analysis.
 
-Yet understanding how health systems perform under pressure is not straightforward. Relevant information is often fragmented across different indicators, datasets and analytical frameworks, making it difficult to identify vulnerabilities, compare performance and understand the factors associated with resilience and recovery.
+The built-in dashboard uses a **synthetic dataset covering 32 countries**. Users can also upload aggregate quarterly health-system data for a separate, descriptive CSV analysis. The AI assistant answers questions about the platform, its methods and the built-in synthetic dataset; uploaded CSVs are not shared with it.
 
-**SANIVOX is an interactive health-system resilience and performance intelligence platform designed to make these relationships easier to explore, understand and interpret.**
-
-Through interactive data visualisation, comparative country analysis, performance indicators and AI-assisted exploration, SANIVOX provides a unified analytical environment for examining health-system resilience, recovery patterns and performance across 32 countries.
-
-The platform transforms complex health-system data into accessible insights, helping users explore differences, identify patterns and investigate potential drivers of performance.
-
-SANIVOX is built around a fundamental question:
-
-**How can we better understand what makes health systems resilient, what influences their performance, and how they recover from disruption?**
+SANIVOX supports exploration and discussion. Its illustrative data and analyses are not verified evidence about real health systems and should not be treated as operational recommendations.
 
 ---
 
 ## The Problem
 
-Healthcare systems operate in increasingly complex environments. Their ability to deliver essential services depends not only on available infrastructure and resources but also on how effectively they respond to pressure and recover from disruptions.
+Health-system teams often need to review service, capacity, workforce and resource indicators together. When measures sit in separate reports or spreadsheets, comparing patterns over time and deciding which questions need closer analysis can be difficult.
 
-Several challenges make this difficult to understand and address.
-
-### 1. Limited visibility into health-system resilience
-
-Traditional healthcare performance assessments may focus on isolated indicators without providing a sufficiently integrated view of how systems withstand pressure and recover.
-
-### 2. Fragmented health-system information
-
-Health-system performance involves multiple interconnected dimensions. Analysing them independently can make it difficult to understand the bigger picture.
-
-### 3. Difficulty comparing health systems
-
-Understanding why some health systems demonstrate different resilience and recovery patterns requires accessible comparative analytical tools.
-
-### 4. Limited accessibility of analytical insights
-
-Complex datasets and statistical outputs are not always easy for policymakers, researchers, healthcare professionals and other stakeholders to interpret.
-
-### 5. Understanding performance drivers
-
-Identifying factors associated with stronger or weaker performance requires more than simply displaying numbers. Users need tools that support exploration, comparison and interpretation.
-
-SANIVOX addresses these challenges by bringing relevant analytical dimensions into one interactive platform.
+SANIVOX brings supported indicators, comparisons, descriptive trends and correlations into one workspace. It helps users examine patterns and potential pressure points, while keeping the limits visible: the built-in country data is synthetic, and observed correlations do not establish causes.
 
 ---
 
 ## Our Solution
 
-SANIVOX provides an integrated analytical environment for exploring health-system resilience, recovery and performance.
+SANIVOX provides a focused set of tools for common analytical tasks:
 
-Rather than presenting disconnected statistics, the platform enables users to navigate health-system indicators, examine country-level performance, compare different contexts and explore relationships between relevant factors.
+- Filter and review synthetic country-level strain, recovery and efficiency indicators.
+- Open country profiles and examine indicators across periods.
+- Compare available scores, measures and trends across up to five countries.
+- Review precomputed findings and explore cross-country correlations.
+- Upload aggregate quarterly CSV data, inspect descriptive trends and export a summary.
+- Ask the AI assistant questions about Sanivox's methods and built-in synthetic data.
 
-Its approach combines:
-
-- Interactive dashboards.
-- Country-level performance exploration.
-- Comparative analytics.
-- Resilience and recovery indicators.
-- Performance-driver exploration.
-- AI-assisted analytical interaction.
-
-The objective is to make health-system intelligence more accessible, understandable and useful for research, exploration and informed decision-making.
+These features can help teams structure exploration and identify topics for further review. They do not monitor live services, forecast outcomes, or prescribe operational actions.
 
 ---
 
 ## Vision
 
-To contribute to a world where health-system performance is better understood, resilience is measurable, and decisions about healthcare improvement are increasingly informed by accessible data and meaningful insights.
+Make health-system indicators easier to explore, compare and discuss.
 
 ## Mission
 
-To make health-system resilience and performance intelligence more accessible through interactive analytics, comparative insights and intelligent data exploration.
+Provide practical tools for exploring health-system resilience, recovery and performance data.
 
 ## Core Philosophy
 
-**Understand the system. Identify the patterns. Inform better decisions.**
+**Explore the indicators. Compare patterns. Investigate questions.**
 
 ---
 
 # Platform Capabilities
 
-SANIVOX is organised around interconnected analytical modules.
+The current application contains the following analysis and exploration tools.
 
-## 1. Executive Dashboard
+## 1. Dashboard
 
-The central overview of the SANIVOX analytical environment.
-
-Designed to provide a consolidated picture of health-system resilience and performance across the countries represented in the dataset.
-
-Key capabilities include:
-
-- Overall performance overview.
-- Health-system indicators.
-- Comparative performance summaries.
-- Resilience and recovery information.
-- Visual exploration of relevant metrics.
-- High-level analytical insights.
-
-The dashboard serves as the starting point for understanding the wider analytical landscape.
+Filter and sort the 32-country synthetic dataset, review summary scores, and switch between country cards, a table and a strain/recovery quadrant chart. These views support exploration; they do not represent verified national performance.
 
 ## 2. Country-Level Analysis
 
-Explore individual country profiles and investigate their health-system performance.
-
-Users can examine:
-
-- Country-specific performance indicators.
-- Resilience-related measurements.
-- Recovery patterns.
-- Relevant contextual information.
-- Country-level analytical summaries.
-
-This allows users to move beyond aggregated results and investigate individual health-system contexts.
+Open a country profile to examine the synthetic strain, recovery and efficiency scores, phase measures, workforce indicators and available time series.
 
 ## 3. Comparative Analysis
 
-Health systems operate under different conditions. Comparing their performance provides a useful way to identify similarities, differences and potential areas for further investigation.
-
-SANIVOX provides comparative exploration across the countries represented in its dataset.
-
-Potential analytical applications include:
-
-- Comparing resilience indicators.
-- Exploring recovery differences.
-- Examining performance patterns.
-- Identifying relative strengths and weaknesses.
-- Investigating variations across countries.
+Select up to five countries and compare available scores, indicators, phases, time series and correlation summaries. Comparisons are based on the synthetic built-in dataset.
 
 ## 4. Insights and Analytics
 
-The Insights module provides an analytical perspective on the information represented across the platform.
-
-It is intended to help users identify meaningful patterns and understand relationships between health-system indicators.
-
-Its purpose is to make analytical information easier to interpret rather than simply presenting raw numerical values.
+Review precomputed findings from the synthetic dataset, with supporting charts, tables and methodology. Treat them as illustrative patterns for exploration, not real-world evidence.
 
 ## 5. Performance Drivers
 
-Understanding performance requires investigating the factors associated with it.
-
-The Drivers module supports exploration of variables and indicators associated with health-system resilience and performance.
-
-It provides an environment for examining:
-
-- Potential performance drivers.
-- Relationships between selected indicators.
-- Comparative patterns.
-- Factors that may warrant further investigation.
-
-An important distinction: observed associations should not automatically be interpreted as causal relationships. Further statistical validation and contextual research are necessary before drawing causal conclusions.
+Explore cross-country correlations among selected synthetic health-system inputs and outcomes. Correlation describes association in this dataset; it does not show that one measure causes another.
 
 ## 6. AI-Assisted Data Exploration
 
-SANIVOX incorporates an AI-assisted exploration experience intended to make analytical interaction more accessible.
+The assistant answers questions about Sanivox's interface, methods and built-in synthetic dataset. It uses the active country or comparison context when available and is limited to information provided by the platform.
 
-The goal is to allow users to engage with platform information through conversational questions and receive assistance interpreting relevant data.
+It does **not** analyze uploaded CSV files, monitor live health services, provide diagnoses or personal medical advice, recommend operational actions, or provide validated forecasts. Responses are AI-generated and should be checked against the displayed data and methods.
 
-Potential applications include:
+## 7. CSV Analysis
 
-- Exploring selected indicators.
-- Understanding dashboard metrics.
-- Asking questions about available analytical information.
-- Interpreting observed patterns.
-- Supporting exploratory research.
-
-AI-generated responses should be treated as analytical assistance rather than independently verified scientific conclusions.
+Upload aggregate quarterly health-system data using the Sanivox CSV template. The tool validates and previews the file, calculates descriptive averages and first-to-last changes for selected measures, and lets users export a summary. Uploaded files are processed for the analysis, not saved, and not shared with the AI assistant. This tool does not produce causal findings or the built-in country scores.
 
 ---
 
 # Who SANIVOX Serves
 
-SANIVOX is designed for people and institutions interested in understanding health-system performance and resilience.
+SANIVOX is intended for workplace exploration by people who review health-system performance and plan further analysis.
 
-| Audience | Potential value |
+| User | Example workplace task |
 |---|---|
-| Healthcare policymakers | Explore performance patterns and identify areas requiring attention. |
-| Public health researchers | Investigate comparative health-system indicators. |
-| Healthcare administrators | Understand broader resilience and recovery concepts. |
-| Development organisations | Explore health-system performance across different contexts. |
-| Academic institutions | Support teaching, research and data exploration. |
-| Healthcare innovation organisations | Investigate opportunities for data-informed health-system improvement. |
-| Students and analysts | Develop an understanding of health-system resilience through interactive exploration. |
+| Healthcare administrators | Review available service and capacity indicators; use aggregate quarterly CSV summaries to prepare questions for operational review. |
+| Health-system analysts | Filter country measures, compare periods, inspect precomputed findings and examine correlations. |
+| Planners | Explore patterns in strain and recovery, then identify areas that need local evidence or further analysis. |
+| Policymakers | Compare illustrative country-level patterns and use them to frame questions—not to rank real health systems or set policy directly. |
 
 ---
 
@@ -599,7 +508,7 @@ SANIVOX is an analytical and exploratory platform, not a clinical diagnostic sys
 
 ### What is SANIVOX?
 
-SANIVOX is an interactive platform for exploring health-system resilience, recovery and performance through data visualisation, comparative analysis and analytical exploration.
+SANIVOX is an AI-assisted workplace decision-support platform for exploring health-system resilience, recovery and performance. Its built-in country dataset is synthetic; it also offers separate descriptive analysis of uploaded aggregate quarterly CSV data.
 
 ### How many countries does SANIVOX currently cover?
 
@@ -613,9 +522,9 @@ The current implementation uses synthetic data. Its illustrative outputs should 
 
 The platform is relevant to healthcare policymakers, researchers, public-health professionals, healthcare administrators, development organisations, students and data analysts.
 
-### Is SANIVOX a hospital management system?
+### Is SANIVOX a hospital management or patient booking system?
 
-No. SANIVOX focuses on health-system resilience, recovery and performance intelligence rather than day-to-day hospital administration.
+No. SANIVOX does not manage hospital operations or patient appointments. It provides tools to explore indicators and describe patterns for further analysis.
 
 ### Can developers contribute?
 
@@ -623,40 +532,28 @@ Yes. Developers and multidisciplinary collaborators can explore the public repos
 
 ### Does SANIVOX provide medical diagnoses?
 
-No. It is an analytical exploration platform, not a clinical diagnostic or treatment system.
+No. The AI assistant does not diagnose, provide personal medical advice, make operational recommendations, or produce validated forecasts. It answers questions about the platform, methods and built-in synthetic dataset, and does not receive uploaded CSV files.
 
 ---
 
 # Why SANIVOX Matters
 
-Healthcare resilience is not merely about surviving a disruption. It is about understanding vulnerabilities, adapting to changing conditions and strengthening the capacity to deliver essential services.
+Understanding resilience and recovery requires context, suitable data and careful interpretation. SANIVOX makes a set of indicators and exploratory tools easier to navigate, while making clear that its synthetic results are not evidence about real health systems.
 
-The ability to measure and interpret health-system performance is an important step towards achieving this.
-
-SANIVOX seeks to make that process more accessible.
-
-By connecting data exploration, comparative analysis and intelligent analytical interaction, the platform creates an environment where complex health-system questions can be investigated more clearly.
-
-Its long-term opportunity extends beyond visualising indicators. It is about building better ways to understand the performance, resilience and recovery of healthcare systems.
-
-**We believe better health-system intelligence can contribute to better health-system decisions.**
+The platform's purpose is to help teams compare available measures, investigate questions and identify where further local analysis may be useful.
 
 ---
 
-# Let's Build More Resilient Health Systems
+# Explore Health-System Performance
 
-SANIVOX is an evolving technology initiative, and its development presents opportunities for collaboration across software engineering, data science, public health, research and healthcare innovation.
+SANIVOX is an evolving decision-support prototype. Its current built-in analyses use synthetic data; validating measures and integrating suitable real-world data would require future research and review.
 
-We welcome conversations with:
+We welcome collaboration from:
 
-- Healthcare institutions.
-- Public-health researchers.
-- Universities and research organisations.
-- Technology developers.
-- Healthcare innovation programmes.
-- Development partners.
-- Grant and funding organisations.
-- Investors interested in health technology and data intelligence.
+- Health-system analysts and planners.
+- Public-health researchers and universities.
+- Healthcare administrators and policymakers.
+- Software, data and design contributors.
 
 **Explore SANIVOX**
 
@@ -669,7 +566,7 @@ We welcome conversations with:
 <p align="center">
   <strong>SANIVOX</strong>
   <br/>
-  Health System Resilience. Recovery. Performance Intelligence.
+  AI-assisted exploration of synthetic health-system data.
   <br/><br/>
-  <em>Understanding health systems. Informing a more resilient future.</em>
+  <em>Turning complex indicators into clearer questions for further analysis.</em>
 </p>
