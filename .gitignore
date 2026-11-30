@@ -1,0 +1,32 @@
+# Large data files
+health-data-set-hackathon.zip
+*.zip
+
+# Documentation (large)
+*.pdf
+*.docx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.log
+.DS_Store
+
+# Environment
+.env
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS
+Thumbs.db
