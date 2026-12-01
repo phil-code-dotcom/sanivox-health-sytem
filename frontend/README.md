@@ -2,13 +2,16 @@
 
 ### AI-assisted workplace decision support for health-system teams
 
+
 SANIVOX helps healthcare administrators, health-system analysts, planners and policymakers explore resilience, recovery and performance indicators. The built-in 32-country dataset is synthetic and is not evidence about real health systems.
 
 Built with **React 19 and Vite**, the interface supports country-level exploration, comparisons, precomputed findings, cross-country correlations and a context-aware assistant for the built-in dataset. A separate CSV tool describes aggregate quarterly data and exports a summary; uploaded files are not shared with the assistant.
 
+
 **Live Application:** https://sanivox-health-sytem.vercel.app/
 
 **Source Repository:** https://github.com/phil-code-dotcom/sanivox-health-sytem
+
 
 ---
 
@@ -241,6 +244,7 @@ If you intend to enable it, consult the official documentation:
 [React Compiler Installation Guide](https://react.dev/learn/react-compiler/installation)
 
 ---
+
 
 ## 10. Code Quality and Linting
 
